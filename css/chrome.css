@@ -1,0 +1,1001 @@
+/* =========================================================================
+   teletipo chrome — the shared component primitives
+   -------------------------------------------------------------------------
+   The chrome every page of the labs is dressed with: the masthead and its
+   channels, boxes drawn with one rule and their titles cut into the top
+   border, the theme swatches, transport rows, lists whose selection inverts,
+   the status bar and the about dialog. Everything here follows the same
+   commitments as base.css: square corners, flat fills, one-pixel rules,
+   inverse video for anything selected.
+
+   Every colour, the face and the swatch previews are tokens that live in
+   themes.css (--bg, --line, --pink, --sw-*); this sheet writes no colour
+   literal of its own. The shells those components sit in -- the page grid,
+   the benches, the scroll containers -- stay app-side.
+   ========================================================================= */
+
+/* ------------------------------------------------------------- the box -- */
+/* One rule, and a title chip that paints over it. The chip carries the page
+   background so the border appears to break around the label, which is
+   exactly what a box-drawing title looks like in a terminal. */
+
+.box-title,
+.panel-title {
+  position: absolute;
+  top: 0;
+  left: 9px;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  background: var(--bg);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pink);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The other end of the same border: a note cut into it, right-aligned. */
+.box-note,
+.panel-note {
+  position: absolute;
+  top: 0;
+  right: 9px;
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  background: var(--bg);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------- shell -- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  padding: 0 14px;
+  height: 42px;
+  border-bottom: 1px solid var(--line);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-width: 0;
+}
+
+/* Inverse video, the way a TUI names itself in its own title bar. */
+.wordmark {
+  background: var(--pink);
+  color: var(--bg);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.subtitle {
+  font-size: 10.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (max-width: 940px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+.channels {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.channels::-webkit-scrollbar {
+  display: none;
+}
+
+.channel-label {
+  white-space: nowrap;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  transition:
+    color 0.1s,
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.channel:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.channel .index {
+  font-size: 10px;
+  color: var(--text-faint);
+  transition: color 0.1s;
+}
+
+.channel .index::before {
+  content: "[";
+}
+.channel .index::after {
+  content: "]";
+}
+
+.channel[aria-selected="true"] {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* The index dims into the fill rather than vanishing. Stated with the page's
+   own ground at reduced opacity rather than a literal: a literal would bake
+   one theme's background into every other theme's chip. */
+.channel[aria-selected="true"] .index {
+  color: var(--bg);
+  opacity: 0.62;
+}
+
+.masthead-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.themes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.themes-label {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (max-width: 1180px) {
+  .themes-label {
+    display: none;
+  }
+}
+
+/* Each swatch previews its own theme rather than describing it: two bands of
+   the palette it would switch to, over that theme's own background. */
+.theme-swatch {
+  width: 20px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: none;
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.1s,
+    transform 0.1s;
+}
+
+.theme-swatch::before,
+.theme-swatch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+}
+
+.theme-swatch::before {
+  right: 50%;
+}
+
+.theme-swatch::after {
+  left: 50%;
+}
+
+.theme-swatch:hover {
+  border-color: var(--line-bright);
+}
+
+.theme-swatch[aria-pressed="true"] {
+  border-color: var(--text);
+  transform: scale(1.12);
+}
+
+/* Each swatch is painted in its own theme's colours whichever theme is
+   currently active -- so it previews rather than merely labels. The values
+   are the fixed --sw-* previews from themes.css. */
+.theme-swatch[data-theme="charm"] {
+  background: var(--sw-charm-bg);
+}
+.theme-swatch[data-theme="charm"]::before {
+  background: var(--sw-charm-a);
+}
+.theme-swatch[data-theme="charm"]::after {
+  background: var(--sw-charm-b);
+}
+
+.theme-swatch[data-theme="matte"] {
+  background: var(--sw-matte-bg);
+}
+.theme-swatch[data-theme="matte"]::before {
+  background: var(--sw-matte-a);
+}
+.theme-swatch[data-theme="matte"]::after {
+  background: var(--sw-matte-b);
+}
+
+.theme-swatch[data-theme="ember"] {
+  background: var(--sw-ember-bg);
+}
+.theme-swatch[data-theme="ember"]::before {
+  background: var(--sw-ember-a);
+}
+.theme-swatch[data-theme="ember"]::after {
+  background: var(--sw-ember-b);
+}
+
+.theme-swatch[data-theme="paper"] {
+  background: var(--sw-paper-bg);
+}
+.theme-swatch[data-theme="paper"]::before {
+  background: var(--sw-paper-a);
+}
+.theme-swatch[data-theme="paper"]::after {
+  background: var(--sw-paper-b);
+}
+
+.ghost-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  transition:
+    color 0.1s,
+    border-color 0.1s,
+    background 0.1s;
+}
+
+.ghost-button:hover {
+  color: var(--bg);
+  background: var(--text-dim);
+  border-color: var(--text-dim);
+}
+
+.key-cap {
+  padding: 0 4px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 10px;
+}
+
+.ghost-button:hover .key-cap {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------- canvas -- */
+
+.viewport {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--line);
+  /* Matches the canvas fill exactly, so the title chip straddling the top
+     border has the same ground above and below it. */
+  background: var(--bg);
+  overflow: visible;
+}
+
+.viewport canvas {
+  /* The frame clips the drawing; the box titles sit outside it. */
+  clip-path: inset(0);
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ------------------------------------------------------------ transport -- */
+
+.transport {
+  display: flex;
+  gap: 4px;
+}
+
+.transport-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  transition:
+    color 0.1s,
+    border-color 0.1s,
+    background 0.1s;
+}
+
+.transport-button .glyph {
+  font-size: 9px;
+  letter-spacing: -0.05em;
+}
+
+.transport-button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--line-bright);
+}
+
+.transport-button:disabled {
+  color: var(--text-faint);
+  border-color: var(--line);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Fixed width because this button swaps between verbs ("run" and "pause"):
+   letting it resize would shove its neighbours sideways on every state
+   change. */
+.transport-button.primary {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  min-width: 96px;
+}
+
+.transport-button.primary:hover:not(:disabled) {
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rate-label {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.rate-options {
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.rate-option {
+  padding: 3px 8px;
+  border: none;
+  border-right: 1px solid var(--line);
+  background: none;
+  color: var(--text-faint);
+  font-size: 11px;
+  transition:
+    color 0.1s,
+    background 0.1s;
+}
+.rate-option:last-child {
+  border-right: none;
+}
+.rate-option:hover {
+  color: var(--text);
+}
+.rate-option[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.toggles {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* Checkbox as a terminal would draw it: a bracketed cell that fills in. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-faint);
+  font-size: 11.5px;
+  transition:
+    color 0.1s,
+    border-color 0.1s;
+}
+
+.toggle::before {
+  content: "[ ]";
+  color: var(--line-bright);
+  letter-spacing: -0.06em;
+}
+
+.toggle:hover {
+  color: var(--text-dim);
+  border-color: var(--line);
+}
+
+.toggle[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.toggle[aria-pressed="true"]::before {
+  content: "[■]";
+  color: var(--green);
+}
+
+/* `display: inline-flex` above would otherwise beat the UA rule for
+   [hidden]. */
+.toggle[hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------- readout -- */
+
+.panel {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  min-width: 0;
+}
+
+.panel-body {
+  padding: 12px 11px 10px;
+}
+
+/* Rows of measurements, leader-dotted so the eye tracks across the gap the
+   way it does down a printed table of figures. */
+.metrics {
+  display: grid;
+  gap: 2px;
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: auto minmax(10px, 1fr) auto;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.metric::after {
+  content: "";
+  grid-column: 2;
+  border-bottom: 1px dotted var(--line);
+  transform: translateY(-3px);
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metric-label em {
+  font-style: normal;
+  color: var(--text);
+}
+
+.metric-value {
+  grid-column: 3;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.metric-value .unit {
+  color: var(--text-faint);
+  font-size: 10px;
+  margin-left: 3px;
+}
+
+.metric-value.good {
+  color: var(--ok);
+}
+.metric-value.warn {
+  color: var(--warn);
+}
+.metric-value.bad {
+  color: var(--red);
+}
+.metric-value.muted {
+  color: var(--text-faint);
+}
+
+/* A changed value inverts for a moment: the terminal way of drawing attention,
+   and far more legible at this size than a fade. */
+@keyframes value-touched {
+  0%,
+  55% {
+    background: var(--amber);
+    color: var(--bg);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.metric-value.touched {
+  animation: value-touched 0.45s steps(2, end);
+}
+
+/* ------------------------------------------------------------- controls -- */
+
+.control {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+}
+
+.control + .control {
+  border-top: 1px dotted var(--line);
+  padding-top: 8px;
+}
+
+.control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.control-name {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.control-name em {
+  font-style: normal;
+  color: var(--cyan);
+}
+
+.control-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+}
+
+.control-value .unit {
+  color: var(--text-faint);
+  font-size: 10px;
+  margin-left: 3px;
+}
+
+/* A slider drawn as a rail with a block riding it. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  background: none;
+  cursor: ew-resize;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--line-bright);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--line-bright);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 13px;
+  margin-top: -6px;
+  border: none;
+  border-radius: 0;
+  background: var(--amber);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 9px;
+  height: 13px;
+  border: none;
+  border-radius: 0;
+  background: var(--amber);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  background: var(--lime);
+}
+
+.control-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--text-faint);
+  margin-top: -2px;
+}
+
+/* ----------------------------------------------------------------- list -- */
+/* Rows of things to pick from. */
+
+.list {
+  display: grid;
+  gap: 1px;
+}
+
+.list-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  text-align: left;
+  transition:
+    background 0.1s,
+    color 0.1s;
+}
+
+.list-row:hover {
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+/* The selected row inverts, which is how a terminal list shows its cursor. */
+.list-row[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+.list-swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+
+.list-name {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.list-detail {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preset-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.preset-row .list-action {
+  flex: 1 1 auto;
+  min-width: 58px;
+}
+
+.list-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dotted var(--line);
+}
+
+.list-action {
+  flex: 1;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  transition:
+    color 0.1s,
+    border-color 0.1s,
+    background 0.1s;
+}
+
+.list-action:hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.list-action:disabled {
+  color: var(--text-faint);
+  border-color: var(--line);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------ statusbar -- */
+/* Every well-made TUI ends in a line of key hints. */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  height: 24px;
+  padding: 0 14px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-panel);
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+.hint b {
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+/* The state chip. One colour per state, so the strip at the bottom right
+   answers "what is it doing" without being read. The plain chip is the
+   working one; the data-state variants are inert until an app writes the
+   attribute. */
+.statusbar-end {
+  margin-left: auto;
+  padding: 0 7px;
+  background: var(--green);
+  color: var(--bg);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.statusbar-end[data-state="paused"] {
+  background: var(--amber);
+}
+.statusbar-end[data-state="stepping"] {
+  background: var(--cyan);
+}
+.statusbar-end[data-state="done"] {
+  background: var(--purple);
+}
+.statusbar-end[data-state="error"] {
+  background: var(--red);
+}
+.statusbar-end[data-state="edit"] {
+  background: var(--amber);
+}
+
+/* ---------------------------------------------------------------- about -- */
+/* Long-form reading inside a dialog. It gets a body text size and a real line
+   height -- the only place that does -- while every frame around it stays the
+   same one-pixel rule the rest of the instrument is drawn with. */
+
+.about {
+  /* Positioned explicitly rather than trusting the UA's centring of a
+     top-layer dialog, which is where this collapsed to a sliver against one
+     edge on at least one browser. inset + auto margins centre it the same
+     way everywhere. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 1px solid var(--line-bright);
+  border-radius: 0;
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 0;
+  max-width: 660px;
+  width: calc(100% - 32px);
+}
+
+.about::backdrop {
+  background: rgba(8, 8, 13, 0.8);
+}
+
+.about-body {
+  padding: 16px 20px 20px;
+}
+
+.about-body header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.about-body h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.about-body h3 {
+  margin: 16px 0 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.about-body h3::before {
+  content: "▌ ";
+}
+
+.about-body p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.about-body em {
+  font-style: normal;
+  color: var(--cyan);
+}
+
+.about-body strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.about-body ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--text-dim);
+}
+
+.about-body li::before {
+  content: "· ";
+  color: var(--pink);
+}
+
+/* ------------------------------------------------------------ page load -- */
+/* A brisk wipe rather than a drift: panels arrive the way a screen paints.
+   Killed globally by base.css under prefers-reduced-motion. */
+
+@keyframes paint {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.masthead,
+.viewport,
+.console,
+.statusbar,
+.readout > * {
+  animation: paint 0.22s steps(4, end) backwards;
+}
+
+.masthead {
+  animation-delay: 0.02s;
+}
+.viewport {
+  animation-delay: 0.06s;
+}
+.console {
+  animation-delay: 0.14s;
+}
+.statusbar {
+  animation-delay: 0.18s;
+}
+.readout > *:nth-child(1) {
+  animation-delay: 0.12s;
+}
+.readout > *:nth-child(2) {
+  animation-delay: 0.17s;
+}
+.readout > *:nth-child(3) {
+  animation-delay: 0.22s;
+}
+.readout > *:nth-child(4) {
+  animation-delay: 0.27s;
+}
+.readout > *:nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+/* ----------------------------------------------------------- responsive -- */
+/* Only the arrangements of shared chrome. The page-level breakpoints -- where
+   the fixed instrument gives up and starts scrolling -- belong to the apps,
+   whose grids differ. */
+
+@media (max-width: 760px) {
+  .masthead {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+
+  .channels {
+    order: 3;
+    flex: 1 0 100%;
+    /* A fading edge, so a half-visible tab reads as "there is more". */
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  .masthead-end {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .toggles {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .transport-button span:not(.glyph),
+  .rate-label {
+    display: none;
+  }
+
+  .transport-button.primary {
+    min-width: 0;
+  }
+
+  .hint:nth-child(n + 4) {
+    display: none;
+  }
+}

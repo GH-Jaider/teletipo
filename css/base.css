@@ -1,0 +1,93 @@
+/* =========================================================================
+   teletipo base — the ground
+   -------------------------------------------------------------------------
+   The whole visual language is borrowed from TUIs: Charm's tooling, sampler,
+   the shape of a well-made curses app. This sheet is the ground everything
+   else stands on, and it keeps the few commitments that make the look:
+
+     · One monospace face for everything. A terminal has no second font, and
+       the even rhythm is most of what makes the look.
+     · Selection is inverse video — the terminal idiom — never a soft glow.
+     · Square corners, flat fills, no shadows and no gradients. A cell either
+       has a colour or it does not.
+     · Over it all, a very faint dot lattice standing in for the cell grid of
+       a terminal.
+
+   Colours, the face itself and the swatch previews are design tokens: they
+   live in themes.css and are only ever referenced here.
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  /* Both source apps name this rhythm through a token of their own (--cell
+     in one, --leading in the other). The library states the number plainly:
+     the ground should not depend on an app-side variable. Override body
+     line-height locally where a page needs another rhythm. */
+  line-height: 1.55;
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A very faint dot lattice, standing in for the cell grid of a terminal. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--grain) 1px,
+    transparent 0
+  );
+  background-size: 4px 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+::selection {
+  background: var(--pink);
+  color: var(--bg);
+}
+
+/* The motion this system has is ornament: the page-load wipe (chrome.css),
+   and the inverse-video flash that marks a reading as it changes. Neither
+   carries information the page does not also state in words, so under a
+   reduced-motion preference they are replaced by their end state rather than
+   by a very fast version of themselves.
+
+   The delays have to go with the durations. `paint` fills backwards, so a
+   delay left in place would hold a panel at opacity 0 for up to a third of a
+   second and then snap it in -- which is not less motion, it is a flash. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
