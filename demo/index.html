@@ -3,8 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>teletipo · kitchen sink</title>
-
+    <title>teletipo</title>
     <!--
       The anti-flash snippet, inlined by hand exactly as antiFlashScript()
       emits it for storageKey "teletipo.demo". It runs before the stylesheet
@@ -27,229 +26,53 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" />
   </head>
-
   <body>
-    <div class="grain"></div>
+    <div class="screen">
+      <header>
+        <span class="name">teletipo</span>
+        <nav aria-label="pages"><span id="themes" class="themes"></span><a href="./kitchen.html">kitchen sink</a><a href="https://github.com/GH-Jaider/teletipo">source</a></nav>
+      </header>
 
-    <header class="masthead">
-      <div class="identity">
-        <span class="wordmark">TELETIPO</span>
-        <span class="subtitle">a terminal kit for the browser</span>
-      </div>
-
-      <nav id="channels" class="channels" aria-label="bench sections">
-        <button type="button" class="channel" data-target="panel-measurements" aria-selected="true">
-          <span class="index">1</span>
-          <span class="channel-label">measurements</span>
-        </button>
-        <button type="button" class="channel" data-target="panel-controls" aria-selected="false">
-          <span class="index">2</span>
-          <span class="channel-label">controls</span>
-        </button>
-        <button type="button" class="channel" data-target="panel-inventory" aria-selected="false">
-          <span class="index">3</span>
-          <span class="channel-label">inventory</span>
-        </button>
-      </nav>
-
-      <div class="masthead-end">
-        <div id="themes" class="themes">
-          <span class="themes-label">theme</span>
-          <!-- swatches are built by main.ts from THEMES -->
+      <main>
+        <div class="intro">
+          <h1>A terminal interface that happens to run in a browser.</h1>
+          <p>Design tokens, chrome and a theme switch. Plain CSS, a little TypeScript, no dependencies.</p>
+          <button type="button" id="copy" class="command"><span>npm i github:GH-Jaider/teletipo</span><span id="copied">copy</span></button>
         </div>
-        <button type="button" id="about-button" class="ghost-button">
-          about <span class="key-cap">?</span>
-        </button>
-      </div>
-    </header>
+        <canvas id="machine" role="img" aria-label="a teletype printing a page, drawn in dots"></canvas>
+      </main>
 
-    <!-- The bench is app-side layout: chrome.css draws the panels, this grid
-         only arranges them. The readout wrapper opts every child into the
-         page-load stagger chrome.css already defines. -->
-    <main class="bench">
-      <section id="panels" class="readout bench-grid">
-        <div class="panel" id="panel-measurements">
-          <span class="panel-title">measurements</span>
-          <span class="panel-note">live</span>
-          <div class="panel-body">
-            <div class="metrics">
-              <div class="metric">
-                <span class="metric-label"><em>bodies</em></span>
-                <span class="metric-value" id="metric-bodies">120</span>
-              </div>
-              <div class="metric">
-                <span class="metric-label">ticks</span>
-                <span class="metric-value muted" id="metric-ticks">0</span>
-              </div>
-              <div class="metric">
-                <span class="metric-label">kinetic energy</span>
-                <span class="metric-value good"
-                  ><span id="metric-energy">0.000</span
-                  ><span class="unit">J</span></span
-                >
-              </div>
-              <div class="metric">
-                <span class="metric-label">frame rate</span>
-                <span class="metric-value"
-                  ><span id="metric-fps">--</span
-                  ><span class="unit">fps</span></span
-                >
-              </div>
-            </div>
+      <section class="controls" aria-label="sample controls">
+        <div>
+          <h2>station</h2>
+          <div class="list" data-choice>
+            <button type="button" class="list-row" aria-pressed="true"><span class="list-name">north ridge</span><span class="list-detail">14.2 MHz</span></button>
+            <button type="button" class="list-row" aria-pressed="false"><span class="list-name">harbour</span><span class="list-detail">7.0 MHz</span></button>
+            <button type="button" class="list-row" aria-pressed="false"><span class="list-name">relay two</span><span class="list-detail">3.5 MHz</span></button>
           </div>
         </div>
-
-        <div class="panel" id="panel-controls">
-          <span class="panel-title">controls</span>
-          <span class="panel-note">range inputs styled by chrome.css</span>
-          <div class="panel-body">
-            <div class="control">
-              <div class="control-head">
-                <label class="control-name" for="control-gravity"
-                  >gravity <em>g</em></label
-                >
-                <span class="control-value"
-                  ><span id="control-gravity-value">9.81</span
-                  ><span class="unit">m/s²</span></span
-                >
-              </div>
-              <input
-                type="range"
-                id="control-gravity"
-                min="0"
-                max="25"
-                step="0.01"
-                value="9.81"
-              />
-              <div class="control-ticks">
-                <span>0</span><span>12.5</span><span>25</span>
-              </div>
-            </div>
-
-            <div class="control">
-              <div class="control-head">
-                <label class="control-name" for="control-restitution"
-                  >restitution <em>e</em></label
-                >
-                <span class="control-value" id="control-restitution-value"
-                  >1.00</span
-                >
-              </div>
-              <input
-                type="range"
-                id="control-restitution"
-                min="0"
-                max="1"
-                step="0.01"
-                value="1"
-              />
-            </div>
-
-            <div class="list-actions transport-row">
-              <div class="transport">
-                <button type="button" id="play" class="transport-button primary">
-                  <span class="glyph">&#10074;&#10074;</span><span id="play-verb">pause</span>
-                </button>
-                <button type="button" id="step" class="transport-button">
-                  <span class="glyph">&#9654;&#10074;</span><span>step</span>
-                </button>
-                <button type="button" id="restart" class="transport-button">
-                  <span class="glyph">&#8634;</span><span>restart</span>
-                </button>
-              </div>
-
-              <div class="rate">
-                <span class="rate-label">rate</span>
-                <div class="rate-options" role="group" aria-label="simulation rate">
-                  <button type="button" class="rate-option" data-rate="0.5" aria-pressed="false">&frac12;&times;</button>
-                  <button type="button" class="rate-option" data-rate="1" aria-pressed="true">1&times;</button>
-                  <button type="button" class="rate-option" data-rate="4" aria-pressed="false">4&times;</button>
-                </div>
-              </div>
-
-              <div class="toggles">
-                <button type="button" class="toggle" id="toggle-grain" aria-pressed="true">grain</button>
-                <button type="button" class="toggle" id="toggle-fps" aria-pressed="true">fps</button>
-              </div>
-            </div>
+        <div>
+          <h2>line</h2>
+          <div class="control">
+            <div class="control-head"><label class="control-name" for="speed">speed</label><output class="control-value" id="speed-out"></output></div>
+            <input id="speed" type="range" data-wave="tight" min="45" max="150" value="75" />
+          </div>
+          <div class="control">
+            <div class="control-head"><label class="control-name" for="volume">volume</label><output class="control-value" id="volume-out"></output></div>
+            <input id="volume" type="range" min="0" max="100" value="40" />
           </div>
         </div>
-
-        <div class="panel" id="panel-inventory">
-          <span class="panel-title">inventory</span>
-          <span class="panel-note">selection inverts</span>
-          <div class="panel-body">
-            <div class="list" id="inventory">
-              <button type="button" class="list-row" aria-pressed="true">
-                <span class="list-swatch" style="background: var(--pink)"></span>
-                <span class="list-name">discs</span>
-                <span class="list-detail">6 of 6</span>
-              </button>
-              <button type="button" class="list-row" aria-pressed="false">
-                <span class="list-swatch" style="background: var(--cyan)"></span>
-                <span class="list-name">springs</span>
-                <span class="list-detail">2</span>
-              </button>
-              <button type="button" class="list-row" aria-pressed="false">
-                <span class="list-swatch" style="background: var(--amber)"></span>
-                <span class="list-name">paddles</span>
-                <span class="list-detail">1</span>
-              </button>
-            </div>
-            <div class="preset-row list-actions">
-              <button type="button" class="list-action" id="shuffle">shuffle</button>
-              <button type="button" class="list-action" id="clear">clear</button>
-            </div>
+        <div>
+          <h2>message</h2>
+          <div class="tabs" data-gesture="tabs" data-choice>
+            <button type="button" aria-pressed="true">compose</button><button type="button" aria-pressed="false">sent</button><button type="button" aria-pressed="false">drafts</button>
           </div>
+          <div class="transport"><button type="button" id="send" class="transport-button primary">send</button><button type="button" class="transport-button">discard</button></div>
         </div>
       </section>
-    </main>
-
-    <footer class="statusbar">
-      <span class="hint"><b>space</b> play/pause</span>
-      <span class="hint"><b>s</b> step</span>
-      <span class="hint"><b>r</b> restart</span>
-      <span class="hint"><b>t</b> theme</span>
-      <span class="statusbar-end" id="status-state" data-state="running"
-        >running</span
-      >
-    </footer>
-
-    <dialog id="about-dialog" class="about">
-      <div class="about-body">
-        <header>
-          <h2>teletipo</h2>
-          <button type="button" id="about-close" class="ghost-button">
-            close <span class="key-cap">esc</span>
-          </button>
-        </header>
-        <p>
-          A terminal user interface that happens to run in a browser. Not a
-          component library dressed as a theme &mdash; an instrument drawn the way a
-          well-made curses app is drawn, one rule at a time.
-        </p>
-        <h3>The five commitments</h3>
-        <ul>
-          <li>One monospace face for everything.</li>
-          <li>
-            Boxes as one-pixel rules, their titles <em>cut into the border</em>.
-          </li>
-          <li>Square corners, flat fills, no shadows or gradients.</li>
-          <li>Selection as inverse video.</li>
-          <li>Saturated accents against near-black, used sparingly.</li>
-        </ul>
-        <p>
-          Everything on this page is the library's own chrome. What you are
-          reading is <em>the documentation</em>; view source for how it is wired.
-        </p>
-      </div>
-    </dialog>
-
+    </div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "name": "teletipo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A terminal user interface that happens to run in a browser. Design tokens, chrome primitives and the theme runtime shared by the Jaider web labs.",
   "type": "module",
   "license": "MIT",

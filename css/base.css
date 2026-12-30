@@ -7,11 +7,12 @@
 
      · One monospace face for everything. A terminal has no second font, and
        the even rhythm is most of what makes the look.
-     · Selection is inverse video — the terminal idiom — never a soft glow.
-     · Square corners, flat fills, no shadows and no gradients. A cell either
-       has a colour or it does not.
-     · Over it all, a very faint dot lattice standing in for the cell grid of
-       a terminal.
+     · What is chosen is marked by a line that bends around it, or a bead
+       that sits on it — never by a glow.
+     · Flat fills, no shadows, one-pixel rules. The rules are straight; only
+       what is alive or chosen curves.
+     · Optionally, a very faint dot lattice standing in for the cell grid of
+       a terminal. Each palette says how faint; the default says not at all.
 
    Colours, the face itself and the swatch previews are design tokens: they
    live in themes.css and are only ever referenced here.

@@ -5,8 +5,12 @@
    channels, boxes drawn with one rule and their titles cut into the top
    border, the theme swatches, transport rows, lists whose selection inverts,
    the status bar and the about dialog. Everything here follows the same
-   commitments as base.css: square corners, flat fills, one-pixel rules,
-   inverse video for anything selected.
+   commitments as base.css: one-pixel rules, flat fills, and a line that bends
+   around whatever is chosen. White marks what is chosen; pink marks what acts.
+
+   The moving half of that -- the line, the bead, the string -- is drawn by
+   dress() in gestures.ts, which stamps [data-dressed] on what it takes over.
+   Everything below also has a still version for a page that never calls it.
 
    Every colour, the face and the swatch previews are tokens that live in
    themes.css (--bg, --line, --pink, --sw-*); this sheet writes no colour
@@ -15,23 +19,21 @@
    ========================================================================= */
 
 /* ------------------------------------------------------------- the box -- */
-/* One rule, and a title chip that paints over it. The chip carries the page
-   background so the border appears to break around the label, which is
-   exactly what a box-drawing title looks like in a terminal. */
+/* One rule across the top, and a title at the start of it. The title carries
+   the page's own ground, so the rule begins where the word ends: a section is
+   opened, not boxed in. */
 
 .box-title,
 .panel-title {
   position: absolute;
   top: 0;
-  left: 9px;
+  left: 0;
   transform: translateY(-50%);
-  padding: 0 6px;
+  padding: 0 10px 0 0;
   background: var(--bg);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pink);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-dim);
   white-space: nowrap;
   pointer-events: none;
   z-index: 2;
@@ -42,15 +44,14 @@
 .panel-note {
   position: absolute;
   top: 0;
-  right: 9px;
+  right: 0;
   max-width: 52%;
   overflow: hidden;
   text-overflow: ellipsis;
   transform: translateY(-50%);
-  padding: 0 6px;
+  padding: 0 0 0 10px;
   background: var(--bg);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: 11px;
   color: var(--text-faint);
   white-space: nowrap;
   pointer-events: none;
@@ -65,7 +66,8 @@
   gap: 20px;
   min-width: 0;
   padding: 0 14px;
-  height: 42px;
+  /* Tall enough for the bead to jump between the channels. */
+  height: 56px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -77,20 +79,15 @@
   min-width: 0;
 }
 
-/* Inverse video, the way a TUI names itself in its own title bar. */
 .wordmark {
-  background: var(--pink);
-  color: var(--bg);
-  padding: 2px 8px;
-  font-size: 12px;
+  color: var(--pink);
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  text-transform: lowercase;
 }
 
 .subtitle {
-  font-size: 10.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
@@ -101,10 +98,14 @@
 }
 
 .channels {
+  position: relative;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  align-self: stretch;
+  gap: 24px;
   flex: 1;
   min-width: 0;
+  padding: 0 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -121,49 +122,76 @@
   align-items: center;
   gap: 7px;
   flex: none;
-  padding: 3px 10px;
-  border: 1px solid transparent;
+  padding: 3px 0;
+  border: 0;
   background: none;
   color: var(--text-dim);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  transition:
-    color 0.1s,
-    background 0.1s,
-    border-color 0.1s;
-}
-
-.channel:hover {
-  color: var(--text);
-  border-color: var(--line);
-}
-
-.channel .index {
-  font-size: 10px;
-  color: var(--text-faint);
+  font-size: 13px;
+  white-space: nowrap;
   transition: color 0.1s;
 }
 
-.channel .index::before {
-  content: "[";
+/* Hover stops halfway: only the chosen one is ever the full text colour. */
+.channel:hover {
+  color: color-mix(in srgb, var(--text-dim), var(--text) 40%);
 }
-.channel .index::after {
-  content: "]";
+
+.channel .index {
+  font-size: 11px;
+  color: var(--text-faint);
 }
 
 .channel[aria-selected="true"] {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--text);
 }
 
-/* The index dims into the fill rather than vanishing. Stated with the page's
-   own ground at reduced opacity rather than a literal: a literal would bake
-   one theme's background into every other theme's chip. */
-.channel[aria-selected="true"] .index {
-  color: var(--bg);
-  opacity: 0.62;
+.channels:not([data-dressed]) .channel {
+  position: relative;
+}
+.channels:not([data-dressed]) .channel[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* ------------------------------------------------------------- gestures -- */
+/* What dress() draws: strokes in the colour of what they mean. */
+
+.gesture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.gesture path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+.gesture ellipse {
+  fill: var(--text-dim);
+}
+.gesture .bead {
+  fill: var(--text);
+}
+.transport > .gesture path {
+  stroke: var(--pink);
+}
+.transport:has(.primary:disabled) > .gesture path {
+  stroke: var(--line-bright);
+}
+/* Any row of tabs that is not .channels. */
+[data-gesture="tabs"] {
+  position: relative;
 }
 
 .masthead-end {
@@ -180,9 +208,7 @@
 }
 
 .themes-label {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
@@ -195,10 +221,11 @@
 /* Each swatch previews its own theme rather than describing it: two bands of
    the palette it would switch to, over that theme's own background. */
 .theme-swatch {
-  width: 20px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: 1px solid var(--line);
+  border-radius: 50%;
   background: none;
   position: relative;
   overflow: hidden;
@@ -212,7 +239,7 @@
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 6px;
+  height: 8px;
 }
 
 .theme-swatch::before {
@@ -279,32 +306,27 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 3px 9px;
-  border: 1px solid var(--line);
+  padding: 3px 6px;
+  border: 0;
   background: none;
   color: var(--text-dim);
-  font-size: 11.5px;
-  transition:
-    color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
+  font-size: 12px;
+  transition: color 0.1s;
 }
 
 .ghost-button:hover {
-  color: var(--bg);
-  background: var(--text-dim);
-  border-color: var(--text-dim);
+  color: var(--text);
 }
 
 .key-cap {
-  padding: 0 4px;
-  background: var(--line);
-  color: var(--text);
-  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  font-size: 11px;
 }
 
 .ghost-button:hover .key-cap {
-  background: var(--bg);
   color: var(--text);
 }
 
@@ -313,9 +335,9 @@
 .viewport {
   position: relative;
   min-height: 0;
-  border: 1px solid var(--line);
-  /* Matches the canvas fill exactly, so the title chip straddling the top
-     border has the same ground above and below it. */
+  border-top: 1px solid var(--line);
+  /* Matches the canvas fill exactly, so the title at the start of the rule has
+     the same ground above and below it. */
   background: var(--bg);
   overflow: visible;
 }
@@ -333,6 +355,7 @@
 /* ------------------------------------------------------------ transport -- */
 
 .transport {
+  position: relative;
   display: flex;
   gap: 4px;
 }
@@ -341,15 +364,13 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 3px 10px;
-  border: 1px solid var(--line);
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
   background: none;
   color: var(--text-dim);
-  font-size: 11.5px;
-  transition:
-    color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
+  font-size: 12.5px;
+  transition: color 0.1s;
 }
 
 .transport-button .glyph {
@@ -359,28 +380,32 @@
 
 .transport-button:hover:not(:disabled) {
   color: var(--text);
-  border-color: var(--line-bright);
 }
 
 .transport-button:disabled {
   color: var(--text-faint);
-  border-color: var(--line);
-  opacity: 0.45;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-/* Fixed width because this button swaps between verbs ("run" and "pause"):
+/* The one that acts. The line under the row climbs over it, so the margins are
+   the line's own shoulders. Fixed width because this button swaps between verbs ("run" and "pause"):
    letting it resize would shove its neighbours sideways on every state
    change. */
 .transport-button.primary {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  min-width: 96px;
+  justify-content: center;
+  min-width: 100px;
+  margin: 0 14px;
+  color: var(--pink);
+  font-weight: 500;
 }
 
 .transport-button.primary:hover:not(:disabled) {
-  background: var(--cyan);
-  color: var(--bg);
+  color: var(--pink);
+}
+
+.transport:not([data-dressed]) .primary {
+  box-shadow: inset 0 -1px var(--pink);
 }
 
 .rate {
@@ -390,38 +415,47 @@
 }
 
 .rate-label {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--text-faint);
 }
 
 .rate-options {
   display: flex;
-  border: 1px solid var(--line);
 }
 
-.rate-option {
-  padding: 3px 8px;
-  border: none;
-  border-right: 1px solid var(--line);
+/* One of a short row: the chosen one stands between two brackets, each a sliver
+   of an ellipse. .option is the same thing for an app's own rows. */
+:is(.rate-option, .option) {
+  position: relative;
+  padding: 3px 10px;
+  border: 0;
   background: none;
   color: var(--text-faint);
-  font-size: 11px;
-  transition:
-    color 0.1s,
-    background 0.1s;
+  font-size: 12px;
+  transition: color 0.1s;
 }
-.rate-option:last-child {
-  border-right: none;
+:is(.rate-option, .option):hover {
+  color: var(--text-dim);
 }
-.rate-option:hover {
+:is(.rate-option, .option):is([aria-pressed="true"], [aria-current="true"]) {
   color: var(--text);
 }
-.rate-option[aria-pressed="true"] {
-  background: var(--amber);
-  color: var(--bg);
-  font-weight: 700;
+:is(.rate-option, .option):is([aria-pressed="true"], [aria-current="true"])::before,
+:is(.rate-option, .option):is([aria-pressed="true"], [aria-current="true"])::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 8px;
+  border-radius: 50%;
+}
+:is(.rate-option, .option):is([aria-pressed="true"], [aria-current="true"])::before {
+  left: 2px;
+  border-left: 1.25px solid var(--text);
+}
+:is(.rate-option, .option):is([aria-pressed="true"], [aria-current="true"])::after {
+  right: 2px;
+  border-right: 1.25px solid var(--text);
 }
 
 .toggles {
@@ -437,13 +471,11 @@
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border: 1px solid transparent;
+  border: 0;
   background: none;
   color: var(--text-faint);
-  font-size: 11.5px;
-  transition:
-    color 0.1s,
-    border-color 0.1s;
+  font-size: 12px;
+  transition: color 0.1s;
 }
 
 .toggle::before {
@@ -454,17 +486,15 @@
 
 .toggle:hover {
   color: var(--text-dim);
-  border-color: var(--line);
 }
 
 .toggle[aria-pressed="true"] {
   color: var(--text);
-  border-color: var(--line);
 }
 
 .toggle[aria-pressed="true"]::before {
   content: "[■]";
-  color: var(--green);
+  color: var(--text-dim);
 }
 
 /* `display: inline-flex` above would otherwise beat the UA rule for
@@ -477,13 +507,12 @@
 
 .panel {
   position: relative;
-  border: 1px solid var(--line);
-  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
   min-width: 0;
 }
 
 .panel-body {
-  padding: 12px 11px 10px;
+  padding: 16px 0 6px;
 }
 
 /* Rows of measurements, leader-dotted so the eye tracks across the gap the
@@ -502,7 +531,7 @@
 
 .metric::after {
   content: "";
-  grid-column: 2;
+  grid-area: 1 / 2;
   border-bottom: 1px dotted var(--line);
   transform: translateY(-3px);
 }
@@ -567,13 +596,13 @@
 /* ------------------------------------------------------------- controls -- */
 
 .control {
+  position: relative;
   display: grid;
   gap: 3px;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .control + .control {
-  border-top: 1px dotted var(--line);
   padding-top: 8px;
 }
 
@@ -591,13 +620,13 @@
 
 .control-name em {
   font-style: normal;
-  color: var(--cyan);
+  color: var(--text);
 }
 
 .control-value {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--amber);
+  color: var(--text);
 }
 
 .control-value .unit {
@@ -606,47 +635,38 @@
   margin-left: 3px;
 }
 
-/* A slider drawn as a rail with a block riding it. */
+/* A rail with a thin pink needle. dress() writes --fill and draws the played
+   part as a string, so the rail itself starts at the needle; undressed, --fill
+   is unset and the rail runs the whole way. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 14px;
-  background: none;
+  height: 16px;
+  margin: 0;
+  background: linear-gradient(
+      90deg,
+      transparent var(--fill, 0%),
+      var(--line-bright) var(--fill, 0%)
+    )
+    0 50% / 100% 1px no-repeat;
   cursor: ew-resize;
-}
-
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 1px;
-  background: var(--line-bright);
-}
-
-input[type="range"]::-moz-range-track {
-  height: 1px;
-  background: var(--line-bright);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 9px;
-  height: 13px;
-  margin-top: -6px;
+  width: 3px;
+  height: 15px;
   border: none;
-  border-radius: 0;
-  background: var(--amber);
+  background: var(--pink);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 9px;
-  height: 13px;
+  width: 3px;
+  height: 15px;
   border: none;
   border-radius: 0;
-  background: var(--amber);
-}
-
-input[type="range"]:hover::-webkit-slider-thumb,
-input[type="range"]:focus-visible::-webkit-slider-thumb {
-  background: var(--lime);
+  background: var(--pink);
 }
 
 .control-ticks {
@@ -661,8 +681,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 /* Rows of things to pick from. */
 
 .list {
+  position: relative;
   display: grid;
-  gap: 1px;
+  gap: 0;
 }
 
 .list-row {
@@ -671,41 +692,44 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 3px 6px;
+  min-height: 32px;
+  padding: 3px 0 3px 16px;
   border: none;
   background: none;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12.5px;
   text-align: left;
-  transition:
-    background 0.1s,
-    color 0.1s;
+  transition: color 0.1s;
 }
 
 .list-row:hover {
-  background: var(--bg-raised);
+  color: var(--pink);
+}
+
+.list-row[aria-pressed="true"] {
   color: var(--text);
 }
 
-/* The selected row inverts, which is how a terminal list shows its cursor. */
-.list-row[aria-pressed="true"] {
+/* Undressed, the chosen row falls back to inverse video, the terminal idiom. */
+.list:not([data-dressed]) .list-row[aria-pressed="true"] {
   background: var(--text);
   color: var(--bg);
-  font-weight: 500;
 }
 
 .list-swatch {
   width: 8px;
   height: 8px;
   flex: none;
+  border-radius: 50%;
 }
 
 .list-name {
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 500;
 }
 
 .list-detail {
+  /* The last column whether or not the row has a swatch. */
+  grid-column: -2 / -1;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -715,46 +739,41 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .preset-row {
   display: flex;
-  gap: 4px;
+  gap: 4px 16px;
   flex-wrap: wrap;
 }
 
 .preset-row .list-action {
-  flex: 1 1 auto;
-  min-width: 58px;
+  flex: 0 1 auto;
 }
 
 .list-actions {
   display: flex;
-  gap: 4px;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px dotted var(--line);
+  gap: 16px;
+  margin-top: 20px;
 }
 
 .list-action {
-  flex: 1;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-bright);
   background: none;
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: 12px;
   transition:
     color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
+    border-color 0.1s;
 }
 
 .list-action:hover:not(:disabled) {
-  color: var(--bg);
-  background: var(--cyan);
-  border-color: var(--cyan);
+  color: var(--pink);
+  border-color: var(--pink);
 }
 
 .list-action:disabled {
   color: var(--text-faint);
   border-color: var(--line);
-  opacity: 0.45;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
@@ -766,11 +785,11 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  height: 24px;
+  height: 28px;
   padding: 0 14px;
   border-top: 1px solid var(--line);
-  background: var(--bg-panel);
-  font-size: 10.5px;
+  background: var(--bg);
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -780,34 +799,40 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   margin-right: 4px;
 }
 
-/* The state chip. One colour per state, so the strip at the bottom right
-   answers "what is it doing" without being read. The plain chip is the
-   working one; the data-state variants are inert until an app writes the
-   attribute. */
+/* The state, said in a word with a dot before it. One colour per state, on the
+   dot alone, so the end of the bar answers "what is it doing" at a glance. It
+   reads --state, so an app adds a state by setting that and nothing else. */
 .statusbar-end {
+  --state: var(--green);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin-left: auto;
-  padding: 0 7px;
-  background: var(--green);
-  color: var(--bg);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  color: var(--text-dim);
+  text-transform: lowercase;
+}
+.statusbar-end::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--state);
 }
 
 .statusbar-end[data-state="paused"] {
-  background: var(--amber);
+  --state: var(--amber);
 }
 .statusbar-end[data-state="stepping"] {
-  background: var(--cyan);
+  --state: var(--cyan);
 }
 .statusbar-end[data-state="done"] {
-  background: var(--purple);
+  --state: var(--purple);
 }
 .statusbar-end[data-state="error"] {
-  background: var(--red);
+  --state: var(--red);
 }
 .statusbar-end[data-state="edit"] {
-  background: var(--amber);
+  --state: var(--amber);
 }
 
 /* ---------------------------------------------------------------- about -- */
@@ -823,9 +848,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   position: fixed;
   inset: 0;
   margin: auto;
-  border: 1px solid var(--line-bright);
+  border: 1px solid var(--line);
   border-radius: 0;
-  background: var(--bg-panel);
+  background: var(--bg);
   color: var(--text);
   padding: 0;
   max-width: 660px;
@@ -833,7 +858,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 }
 
 .about::backdrop {
-  background: rgba(8, 8, 13, 0.8);
+  background: rgba(8, 7, 7, 0.8);
 }
 
 .about-body {
@@ -852,24 +877,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .about-body h2 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pink);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .about-body h3 {
-  margin: 16px 0 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lime);
-}
-
-.about-body h3::before {
-  content: "▌ ";
+  margin: 20px 0 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .about-body p {
@@ -881,7 +898,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .about-body em {
   font-style: normal;
-  color: var(--cyan);
+  color: var(--text);
 }
 
 .about-body strong {
@@ -970,6 +987,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   .channels {
     order: 3;
     flex: 1 0 100%;
+    padding-top: 16px;
     /* A fading edge, so a half-visible tab reads as "there is more". */
     -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
     mask-image: linear-gradient(90deg, #000 88%, transparent);
@@ -992,7 +1010,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   }
 
   .transport-button.primary {
-    min-width: 0;
+    min-width: 56px;
   }
 
   .hint:nth-child(n + 4) {

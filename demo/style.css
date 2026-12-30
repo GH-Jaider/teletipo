@@ -1,41 +1,166 @@
-/* =========================================================================
-   teletipo demo — app-side layout only
-   -------------------------------------------------------------------------
-   chrome.css owns every component; this sheet only arranges them. It writes
-   no colour of its own and defines no component: a grid for the bench, the
-   page column, one convenience gap for the transport row.
-   ========================================================================= */
-
-html,
-body {
-  overflow: hidden;
-}
+/* The front page's own layout. Every control on it is the library's; this
+   sheet places them, and sets them at the page's size: 24px lines, 8px steps. */
 
 body {
-  display: flex;
-  flex-direction: column;
+  font-size: 14px;
+  line-height: 24px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 4px;
 }
 
-/* The bench fills whatever the masthead and statusbar leave over. */
-.bench {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 14px;
-}
-
-.bench-grid {
+.screen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
   max-width: 1280px;
   margin: 0 auto;
-  align-items: start;
+  padding: 32px clamp(24px, 5vw, 64px) 48px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+}
+.name {
+  font-weight: 700;
+  color: var(--pink);
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  color: var(--text-dim);
+}
+nav a:hover {
+  color: var(--text);
 }
 
-/* Transport, rate options and toggles share one row inside controls. */
-.transport-row {
-  justify-content: space-between;
-  flex-wrap: wrap;
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px;
   align-items: center;
+  padding: 24px 0 40px;
+}
+h1 {
+  margin: 0 0 24px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro p {
+  max-width: 44ch;
+  margin: 0 0 40px;
+  color: var(--text-dim);
+}
+.command {
+  border-width: 0 0 1px;
+  background: none;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.command:hover {
+  border-color: var(--text-dim);
+}
+.command span:last-child {
+  flex: none;
+  color: var(--text-dim);
+}
+#machine {
+  display: block;
+  width: 100%;
+  aspect-ratio: 7 / 5;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
+h2 {
+  margin: 0 0 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.controls :is(.list-row, .control-name, .control-value, .transport-button) {
+  color: var(--text);
+  font-size: 14px;
+}
+.controls .list-row {
+  min-height: 40px;
+  padding-left: 20px;
+}
+.controls .list-row:hover,
+.controls .transport-button.primary {
+  color: var(--pink);
+}
+.controls .list-name {
+  font-weight: 400;
+}
+.controls .list-detail {
+  color: var(--text-dim);
+}
+.controls .control {
+  gap: 0;
+  padding: 4px 0 12px;
+}
+.tabs {
+  display: flex;
+  gap: 32px;
+  padding-top: 4px;
+}
+.tabs button {
+  padding: 4px 0 7px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+}
+.tabs button:hover {
+  color: color-mix(in srgb, var(--text-dim), var(--text) 40%);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--text);
+}
+.controls .transport {
+  gap: 0;
+  margin-top: 24px;
+}
+.controls .transport-button {
+  height: 40px;
+  padding: 0;
+  color: var(--text-dim);
+}
+.controls .transport-button.primary {
+  width: 112px;
+  margin: 0 24px 0 14px;
+}
+
+@media (max-width: 820px) {
+  main,
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    gap: 48px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
 }

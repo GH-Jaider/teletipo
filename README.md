@@ -18,13 +18,13 @@ Everything below follows from five decisions, taken once so they never have to b
 
 1. **One monospace face for everything**, the numbers included. A terminal has no second font,
    and the even rhythm is most of what makes the look.
-2. **Every box is a one-pixel rule with its title cut into the top border**, the way a
-   box-drawing character set renders `┌─ TITLE ─────┐`.
-3. **Square corners, flat fills, no shadows and no gradients.** A cell either has a colour or it
-   does not.
-4. **Selection is inverse video**, the terminal idiom — never a soft glow.
-5. **Saturated accents against near-black, used sparingly.** Colour marks state; it is not
-   decoration.
+2. **A section is opened by a one-pixel rule with its title at the start of it**, not boxed in.
+3. **Straight rules, flat fills, no shadows.** Only what is chosen or alive curves, which is why
+   the eye finds it.
+4. **White marks what is chosen, pink marks what acts.** Every other colour belongs to the
+   subject of the page: a body, a keyword, a state.
+5. **Each kind of control has a gesture of its own.** A line goes around a row, a bead jumps
+   between tabs, brackets hold an option, a slider's played half is a string.
 
 ---
 
@@ -69,6 +69,27 @@ theme.restoreTheme(); // fallback for when the head script did not run
 theme.setTheme("ember");
 theme.onChange(() => redrawCanvas());
 ```
+
+### The gestures
+
+The line, the bead and the string are drawn by one call, from the state the page already keeps in
+`aria-pressed`, `aria-selected`, `aria-current` and the inputs' own values:
+
+```ts
+import { dress } from "teletipo";
+
+const undress = dress(); // everything under <body>, including what is added later
+```
+
+| markup | gesture |
+|---|---|
+| `.list` > `.list-row` | a line down the rows that goes around the chosen one |
+| `.channels`, or anything with `data-gesture="tabs"` | a dot over each tab and a bead on the chosen one |
+| `.transport` with one `.primary` | the ground climbs over the primary; `data-live="true"` makes it ripple |
+| `input[type="range"]` | the played half is a string, deeper with the value; `data-wave="tight"` tightens it instead |
+
+`.rate-option` and `.option` get their brackets from the stylesheet alone. A page that never calls
+`dress()` still marks every choice, just without motion, and `prefers-reduced-motion` is honoured.
 
 ### The anti-flash snippet
 
@@ -177,7 +198,7 @@ createTheme({ storageKey: "myapp.theme" }).restoreTheme();
 | teletipo owns | stays app-side |
 |---|---|
 | Design tokens and the four palettes | page grids, benches, scroll containers |
-| Chrome primitives (masthead, panels, lists, transport, statusbar, about dialog) | domain canvases and their drawing |
+| Chrome primitives (masthead, panels, lists, transport, statusbar, about dialog) and their gestures | domain canvases and their drawing |
 | The theme runtime and the anti-flash bootstrap | domain tokens (`--karel`, `--body-1`) mapped onto library ones |
 | The canvas token readback | app widgets built from the primitives |
 
@@ -221,6 +242,8 @@ createTokenReader<K extends string>(
   fallbacks?: Partial<Record<K, string>>,
 ): { read(): Record<K, string>; invalidate(): void }
 
+dress(root?: HTMLElement): () => void   // draws the gestures; returns the undo
+
 isLight(hex: string): boolean       // measured brightness > 128
 ```
 
@@ -228,9 +251,9 @@ isLight(hex: string): boolean       // measured brightness > 128
 
 ## Adding a palette
 
-Four palettes ship: **charm** (the default, hot pink on near-black), **matte** (true black,
-untinted greys), **ember** (warm retro, gruvbox lineage) and **paper** (light, ink rules). A new
-one is three edits:
+Four palettes ship: **charm** (the default, bone on warm near-black with one pink), **matte** (true
+black, untinted greys), **ember** (warm retro, gruvbox lineage) and **paper** (light, ink rules).
+A new one is three edits:
 
 1. **themes.css** — add a `[data-theme="id"]` block defining the full token set (`--bg`,
    `--bg-panel`, `--bg-raised`, `--line`, `--line-bright`, `--text`, `--text-dim`,
@@ -251,15 +274,23 @@ Nothing else needs to know. The default palette is the bare `:root` rule, expres
 
 ```bash
 npm install
-npm run dev         # the kitchen-sink demo at http://localhost:5173
+npm run dev         # the demo at http://localhost:5173
 npm test            # vitest, happy-dom
 npm run typecheck
 npm run build:dts   # declarations to dist/types/
 ```
 
-The demo page (`demo/`) is both living documentation and the visual regression target: every
-chrome primitive on one page, wired the way an app wires them, correct under all four themes.
-Layout styles there are app-side on purpose — they demonstrate where the library's job ends.
+The demo has two pages: `demo/index.html`, the front page, and `demo/kitchen.html`, every chrome
+primitive at once, wired the way an app wires them. The second is the visual regression target:
+correct under all four themes. Layout styles there are app-side on purpose — they demonstrate
+where the library's job ends.
+
+### Releasing
+
+Raise `version` in package.json and push to `main`. The release workflow runs the tests and tags
+the commit. Collisions and Karel look for a newer tag every six hours; each installs it, runs its
+own tests and build, and only if they pass commits it to its `main` and deploys. A version that
+breaks one of them stays out of it, and the failed run is the notice.
 
 ## Licence
 

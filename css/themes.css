@@ -18,27 +18,31 @@
 
 :root {
   /* ---------------------------------------------------------------------
-     charm — hot pink and purple on near-black. The default.
+     charm — bone on warm near-black, and one pink. The default.
+
+     White says what is chosen and pink says what acts, so almost nothing else
+     on a page needs a colour. The other accents are for an app's own subject
+     -- bodies, syntax, states -- and are kept soft enough to sit beside it.
      --------------------------------------------------------------------- */
-  --bg: #0c0c12;
-  --bg-panel: #111119;
-  --bg-raised: #1a1a24;
+  --bg: #0b0a0a;
+  --bg-panel: #0f0e0d;
+  --bg-raised: #1c1918;
 
-  --line: #2b2b39;
-  --line-bright: #45455a;
+  --line: #2a2625;
+  --line-bright: #4a4341;
 
-  --text: #e6e6f0;
-  --text-dim: #9494ab;
-  --text-faint: #61617a;
+  --text: #ebe6e1;
+  --text-dim: #a0978f;
+  --text-faint: #7a7069;
 
-  --pink: #ff5fa2;
-  --purple: #a98bff;
-  --cyan: #4fe3d2;
-  --lime: #cdfa54;
-  --amber: #ffc861;
-  --green: #45dd8b;
-  --red: #ff6b6b;
-  --blue: #6fa8ff;
+  --pink: #ee6d9f;
+  --purple: #b99cdc;
+  --cyan: #7ccabd;
+  --lime: #c6d17c;
+  --amber: #e6b870;
+  --green: #86c993;
+  --red: #ea6f68;
+  --blue: #88afde;
 
   /* Derives from --bg instead of repeating it as a second hex literal. The
      sources carried a hand-maintained equality constraint here -- two copies
@@ -47,7 +51,8 @@
      computed-value time, so canvas code still reads back a plain hex. */
   --canvas-bg: var(--bg);
 
-  --grain: rgba(150, 150, 190, 0.05);
+  /* None: the ground is left alone. The other palettes keep their lattice. */
+  --grain: rgba(0, 0, 0, 0);
   --ok: var(--green);
   --warn: var(--amber);
 
@@ -57,9 +62,9 @@
 
   /* Swatch previews. Fixed hex values on purpose: each one has to show its
      own theme no matter which theme is active. */
-  --sw-charm-bg: #0c0c12;
-  --sw-charm-a: #ff5fa2;
-  --sw-charm-b: #4fe3d2;
+  --sw-charm-bg: #0b0a0a;
+  --sw-charm-a: #ee6d9f;
+  --sw-charm-b: #ebe6e1;
   --sw-matte-bg: #000000;
   --sw-matte-a: #ff5fa2;
   --sw-matte-b: #a98bff;
@@ -76,8 +81,8 @@
 
    Every neutral here has its red, green and blue equal, so nothing tints
    anything: the ground is #000, the panels are lifted by lightness rather
-   than by hue, and the greys stay grey. The accents are charm's own, at
-   charm's own saturation — the depth belongs to the ground, not to the
+   than by hue, and the greys stay grey. The accents are fully
+   saturated — the depth belongs to the ground, not to the
    colour, and pulling the chroma out of the palette to match a dark surface
    is what makes a dark theme look washed rather than deep.
    ----------------------------------------------------------------------- */
@@ -104,8 +109,8 @@
 
   --canvas-bg: var(--bg);
 
-  /* Neutral, like everything else here: charm's grain carries a blue lift
-     that would be the one tinted thing on an untinted surface. */
+  /* Neutral, like everything else here: a tinted
+     lattice would be the one coloured thing on an untinted surface. */
   --grain: rgba(170, 170, 170, 0.04);
 }
 

@@ -22,6 +22,12 @@ export default defineConfig({
   build: {
     outDir: "../dist-demo",
     emptyOutDir: true,
+    rollupOptions: {
+      input: [
+        fileURLToPath(new URL("demo/index.html", import.meta.url)),
+        fileURLToPath(new URL("demo/kitchen.html", import.meta.url)),
+      ],
+    },
   },
 
   // Vitest reads this block straight out of the shared config -- no second
