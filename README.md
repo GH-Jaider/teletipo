@@ -32,7 +32,7 @@ Everything below follows from five decisions, taken once so they never have to b
 
 ```bash
 npm i teletipo          # publish pending -- until then:
-npm i github:GH-Jaider/teletipo
+npm i github:GH-Jaider/teletipo#v0.2.1   # a tag, so updates are deliberate
 ```
 
 ```bash
